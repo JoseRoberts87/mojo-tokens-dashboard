@@ -13,7 +13,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Dashboard Embed",
+  title: "MojoTokens AI Usage",
   description: "A simple Next.js app.",
 };
 
