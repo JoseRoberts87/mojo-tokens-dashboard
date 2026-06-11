@@ -1,5 +1,8 @@
 "use server";
 
+import { auth } from "@/auth";
+import { isAllowedEmail } from "@/lib/domain";
+
 // Dashboard config — matches app/page.tsx. Promote to env vars when wiring
 // to a different workspace.
 const HOST = "https://dbc-5e71dd07-3f14.cloud.databricks.com";
@@ -32,6 +35,14 @@ export type MintResult =
  * refuse to render even with a valid token.
  */
 export async function mintDashboardToken(): Promise<MintResult> {
+  // Gate: only a verified @mojotech.com session may mint a token. Server
+  // actions are callable directly, so this re-check — not just the page-level
+  // redirect — is the real authorization boundary.
+  const session = await auth();
+  if (!isAllowedEmail(session?.user?.email)) {
+    return { ok: false, error: "Not authorized." };
+  }
+
   const clientId = process.env.DATABRICKS_CLIENT_ID;
   const clientSecret = process.env.DATABRICKS_CLIENT_SECRET;
   if (!clientId || !clientSecret) {
