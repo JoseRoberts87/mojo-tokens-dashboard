@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
-import { auth, signIn, ALLOWED_DOMAIN } from "@/auth";
+import { auth, signIn } from "@/auth";
+import { ALLOWED_DOMAIN } from "@/lib/domain";
 
 export default async function SignInPage({
   searchParams,

@@ -1,8 +1,6 @@
 import NextAuth from "next-auth";
 import Google from "next-auth/providers/google";
-
-/** Only Google Workspace accounts in this domain may sign in. */
-export const ALLOWED_DOMAIN = "mojotech.com";
+import { ALLOWED_DOMAIN, isAllowedProfile } from "@/lib/domain";
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   providers: [
@@ -22,23 +20,9 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     signIn: "/signin",
   },
   callbacks: {
-    // Gate sign-in to verified @mojotech.com Workspace accounts. The `hd`
-    // (hosted domain) claim is present only for Workspace accounts in that
-    // domain and is part of Google's signed ID token, so it is trustworthy
-    // here — NextAuth has already verified the token signature.
+    // Gate sign-in to verified @mojotech.com Workspace accounts.
     signIn({ profile }) {
-      const p = profile as
-        | { hd?: string; email_verified?: boolean }
-        | undefined;
-      return p?.hd === ALLOWED_DOMAIN && p?.email_verified === true;
+      return isAllowedProfile(profile);
     },
   },
 });
-
-/** True if an email belongs to the allowed Workspace domain. */
-export function isAllowedEmail(email: string | null | undefined): boolean {
-  return (
-    typeof email === "string" &&
-    email.toLowerCase().endsWith(`@${ALLOWED_DOMAIN}`)
-  );
-}

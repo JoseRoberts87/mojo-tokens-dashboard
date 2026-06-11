@@ -1,6 +1,7 @@
 "use server";
 
-import { auth, isAllowedEmail } from "@/auth";
+import { auth } from "@/auth";
+import { isAllowedEmail } from "@/lib/domain";
 
 // Dashboard config — matches app/page.tsx. Promote to env vars when wiring
 // to a different workspace.
